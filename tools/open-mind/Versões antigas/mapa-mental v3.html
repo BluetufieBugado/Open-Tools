@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa mental</title>
+<style>
+:root{--bg:#eef1f6;--dot:#cdd4e0;--surface:#fff;--ink:#1f2a3c;--mute:#6b778c;--line:#8d99ae;--acc:#4f5bd5;--bar:#fffffff2;--sh:0 1px 2px #1f2a3c14,0 6px 18px #1f2a3c14}
+@media(prefers-color-scheme:dark){:root{--bg:#161b26;--dot:#2a3345;--surface:#1f2635;--ink:#e6eaf2;--mute:#97a3b8;--line:#5d6b85;--acc:#8b95ff;--bar:#1f2635f2;--sh:0 1px 2px #0006,0 6px 18px #0005}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--dot);flex-wrap:wrap}
+header .sp{flex:1}
+#title{font:600 16px system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;width:220px;max-width:100%}
+#title:hover,#title:focus{border-color:var(--dot);outline:none}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--dot);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,#title:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#zl{min-width:48px;text-align:center;color:var(--mute);font-size:13px}
+#view{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:24px 24px}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges,#arrows{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#arrows{z-index:1}
+.abody{pointer-events:all;cursor:move}
+.ah{pointer-events:all;cursor:crosshair;fill:var(--surface);stroke:var(--acc)}
+.atools{position:absolute;display:none;gap:4px;padding:5px;background:var(--bar);border:1px solid var(--dot);border-radius:10px;box-shadow:var(--sh);white-space:nowrap;align-items:center;z-index:4;transform:translate(-50%,-100%);cursor:default}
+.atools.on{display:flex}
+.atools button{font-size:13px;padding:3px 8px}
+.atools .sw{width:20px;height:20px;padding:0;border-radius:50%;background:var(--c);border:2px solid var(--surface)}
+#edges path{fill:none}
+.vis{stroke:var(--line);stroke-width:2}
+.hit{stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.esel .vis{stroke:var(--acc);stroke-width:3.5}
+.tmp{stroke:var(--acc);stroke-dasharray:6 5}
+.node{position:absolute;min-width:120px;max-width:280px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));box-shadow:var(--sh);cursor:move;user-select:none}
+.node.cw{max-width:none;min-width:80px}
+.node.sel{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px;z-index:2}
+.txt{outline:none;white-space:pre-wrap;word-break:break-word;min-height:1.45em}
+.txt:empty:before{content:"Escreva aqui";color:var(--mute)}
+.txt:focus{cursor:text;user-select:text}
+.pic img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:8px;pointer-events:none}
+.pic.err{font-size:13px;color:var(--mute);margin-bottom:6px}
+.tools{position:absolute;left:0;bottom:calc(100% + 8px);display:none;gap:4px;padding:5px;background:var(--bar);border:1px solid var(--dot);border-radius:10px;box-shadow:var(--sh);white-space:nowrap;align-items:center;cursor:default}
+.sel .tools{display:flex}
+.tools button{font-size:13px;padding:3px 8px}
+.tools .sw{width:20px;height:20px;padding:0;border-radius:50%;background:var(--c);border:2px solid var(--surface)}
+.tools .noimg{display:none}
+.hasimg .tools .noimg{display:inline-block}
+.dot{position:absolute;right:-10px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--surface);cursor:crosshair;display:none}
+.node:hover .dot,.sel .dot{display:block}
+.rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:4px;background:var(--surface);border:2px solid var(--acc);cursor:ew-resize;display:none;touch-action:none}
+.node:hover .rz,.sel .rz{display:block}
+#hint{position:absolute;left:12px;bottom:10px;font-size:12.5px;color:var(--mute);pointer-events:none;max-width:90%}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <input id="title" value="Meu mapa" aria-label="Nome do mapa">
+  <button id="bAdd" class="pri">Novo bloco</button>
+  <button id="bArrow">Nova seta</button>
+  <span class="sp"></span>
+  <button id="bZo" aria-label="Diminuir zoom">−</button><span id="zl">100%</span><button id="bZi" aria-label="Aumentar zoom">+</button>
+  <button id="bFit">Centralizar</button>
+  <button id="bNew">Novo mapa</button>
+  <button id="bOpen">Abrir</button>
+  <button id="bSave">Salvar</button>
+</header>
+<div id="view">
+  <div id="world"><svg id="edges"></svg><svg id="arrows"></svg><div id="atools" class="atools"></div></div>
+  <div id="hint">Duplo clique no vazio: novo bloco · Duplo clique no bloco: editar · Arraste o ponto lateral para ligar · Arraste o canto inferior direito para redimensionar · Tab: bloco filho · Seta: arraste as pontas (Shift trava o ângulo) · Delete: apagar</div>
+</div>
+<input type="file" id="fMap" accept=".json,application/json" hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),view=$('#view'),world=$('#world'),svg=$('#edges'),ar=$('#arrows'),NS='http://www.w3.org/2000/svg';
+const COLORS=['#5b6cf0','#14a38b','#e0a100','#e5566d','#9b5de5','#7a8699'],KEY='mapa-mental-v1';
+let S={title:'Meu mapa',nodes:[],edges:[],arrows:[]},T={x:0,y:0,k:1},sel=null,selEdge=null,selArrow=null,els={},imgFor=null,tm;
+const uid=()=>Math.random().toString(36).slice(2,9),byId=id=>S.nodes.find(n=>n.id===id);
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),2200)}
+function save(){clearTimeout(save.t);save.t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,view:T}))}catch(e){}},400)}
+function apply(){world.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.k})`;view.style.backgroundPosition=`${T.x}px ${T.y}px`;view.style.backgroundSize=`${24*T.k}px ${24*T.k}px`;$('#zl').textContent=Math.round(T.k*100)+'%';if(selArrow)drawArrows()}
+function toWorld(e){const r=view.getBoundingClientRect();return{x:(e.clientX-r.left-T.x)/T.k,y:(e.clientY-r.top-T.y)/T.k}}
+function track(mv,up){const u=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',u);up&&up(ev);save()};addEventListener('pointermove',mv);addEventListener('pointerup',u)}
+
+function boxOf(id){const n=byId(id),e=els[id];return{x:n.x,y:n.y,w:e.offsetWidth,h:e.offsetHeight}}
+function anchor(b,px,py){const cx=b.x+b.w/2,cy=b.y+b.h/2,dx=px-cx,dy=py-cy;
+  if(Math.abs(dx)/b.w>Math.abs(dy)/b.h)return{x:dx>0?b.x+b.w:b.x,y:cy,h:true,s:dx>0?1:-1};
+  return{x:cx,y:dy>0?b.y+b.h:b.y,h:false,s:dy>0?1:-1}}
+function curve(p,q){const d=Math.max(40,Math.hypot(q.x-p.x,q.y-p.y)*.4);
+  const c=(a,k)=>a.h===undefined?{x:a.x,y:a.y}:a.h?{x:a.x+a.s*k,y:a.y}:{x:a.x,y:a.y+a.s*k};
+  const c1=c(p,d),c2=c(q,d);return`M${p.x} ${p.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}`}
+function drawEdges(){svg.innerHTML='';S.edges.forEach(e=>{if(!els[e.a]||!els[e.b])return;
+  const A=boxOf(e.a),B=boxOf(e.b),pa=anchor(A,B.x+B.w/2,B.y+B.h/2),pb=anchor(B,A.x+A.w/2,A.y+A.h/2),d=curve(pa,pb);
+  const g=document.createElementNS(NS,'g');if(e.id===selEdge)g.setAttribute('class','esel');
+  g.innerHTML=`<path class="vis" d="${d}"/><path class="hit" data-id="${e.id}" d="${d}"/>`;svg.appendChild(g)})}
+
+function paint(n){const el=els[n.id],p=el.querySelector('.pic');
+  el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.setProperty('--c',n.color);
+  el.style.width=n.w?n.w+'px':(n.img?'240px':'');el.classList.toggle('cw',!!n.w);el.classList.toggle('hasimg',!!n.img);p.innerHTML='';p.className='pic';
+  if(n.img){const i=new Image();i.draggable=false;i.onload=drawEdges;i.onerror=()=>{p.textContent='A imagem não carregou. Confira o endereço.';p.className='pic err';drawEdges()};i.src=n.img;p.appendChild(i)}
+  drawEdges()}
+function mk(n){
+  const el=document.createElement('div');el.className='node';el.dataset.id=n.id;
+  el.innerHTML='<div class="tools">'+COLORS.map(c=>`<button class="sw" data-c="${c}" style="--c:${c}" aria-label="Cor"></button>`).join('')+
+    '<button data-a="img">Imagem</button><button class="noimg" data-a="noimg">Tirar imagem</button><button data-a="del">Excluir</button></div><div class="pic"></div><div class="txt"></div><div class="dot" title="Arraste para ligar a outro bloco"></div><div class="rz" title="Arraste para mudar a largura · Duplo clique: tamanho automático"></div>';
+  world.appendChild(el);els[n.id]=el;
+  const t=el.querySelector('.txt');t.textContent=n.text||'';
+  t.addEventListener('input',()=>{n.text=t.innerText;drawEdges();save()});
+  t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey||e.key==='Escape'){e.preventDefault();t.blur()}});
+  t.addEventListener('blur',()=>{t.contentEditable='false';if(!t.innerText.trim()){t.textContent='';n.text=''}drawEdges();save()});
+  el.querySelector('.tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.c){n.color=b.dataset.c;paint(n)}
+    else if(b.dataset.a==='del')delNode(n.id);
+    else if(b.dataset.a==='noimg'){delete n.img;paint(n)}
+    else if(b.dataset.a==='img')pickImg(n);
+    save()});
+  paint(n)}
+function startEdit(id){const t=els[id].querySelector('.txt');
+  try{t.contentEditable='plaintext-only'}catch(e){}
+  if(!t.isContentEditable)t.contentEditable='true';
+  t.focus();const r=document.createRange();r.selectNodeContents(t);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function pick(id){sel=id;selEdge=null;if(selArrow){selArrow=null;drawArrows()}for(const k in els)els[k].classList.toggle('sel',k===id);drawEdges()}
+function addNode(x,y,text,color,edit){const n={id:uid(),x,y,text:text||'',color:color||COLORS[0]};S.nodes.push(n);mk(n);pick(n.id);if(edit)startEdit(n.id);save();return n}
+function addEdge(a,b){if(a===b||S.edges.some(e=>e.a===a&&e.b===b||e.a===b&&e.b===a))return;S.edges.push({id:uid(),a,b});drawEdges();save()}
+function delNode(id){els[id].remove();delete els[id];S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.a!==id&&e.b!==id);sel=null;drawEdges();save()}
+function child(id){const n=byId(id),b=boxOf(id),k=S.edges.filter(e=>e.a===id).length;
+  const c=addNode(n.x+b.w+90,n.y+k*80,'',n.color,true);addEdge(id,c.id)}
+
+function startResize(e,id){e.preventDefault();const n=byId(id),p0=toWorld(e),w0=els[id].offsetWidth;
+  track(ev=>{n.w=Math.max(80,Math.min(900,Math.round(w0+(toWorld(ev).x-p0.x))));paint(n)})}
+function drawArrows(){ar.innerHTML='';const tb=$('#atools');tb.classList.remove('on');
+  S.arrows.forEach(a=>{
+    const dx=a.x2-a.x1,dy=a.y2-a.y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,w=a.w||5,L=Math.min(len,10+w*3.2),hw=L*.55,
+      bx=a.x2-ux*L,by=a.y2-uy*L,ex=a.x2-ux*L*.85,ey=a.y2-uy*L*.85,s=a.id===selArrow,c=a.color||'#e5566d',g=document.createElementNS(NS,'g');
+    let h=(s?`<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" style="stroke:var(--acc)" stroke-opacity=".25" stroke-width="${w+10}" stroke-linecap="round"/>`:'')+
+      `<line x1="${a.x1}" y1="${a.y1}" x2="${ex}" y2="${ey}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`+
+      `<polygon class="abody" data-id="${a.id}" points="${a.x2},${a.y2} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`+
+      `<line class="abody" data-id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${ex}" y2="${ey}" stroke="transparent" stroke-width="${Math.max(18,w+10)}" stroke-linecap="round"/>`;
+    if(s){const r=8/T.k;[1,2].forEach(i=>{h+=`<circle class="ah" data-id="${a.id}" data-e="${i}" cx="${a['x'+i]}" cy="${a['y'+i]}" r="${r}" stroke-width="${2/T.k}"/>`});
+      tb.style.left=(a.x1+a.x2)/2+'px';tb.style.top=(Math.min(a.y1,a.y2)-22)+'px';tb.classList.add('on')}
+    g.innerHTML=h;ar.appendChild(g)})}
+function startArrow(e,id,end){e.preventDefault();const a=S.arrows.find(x=>x.id===id);if(!a)return;pick(null);selArrow=id;drawArrows();
+  const p0=toWorld(e),o={...a};
+  track(ev=>{const p=toWorld(ev);
+    if(!end){const dx=p.x-p0.x,dy=p.y-p0.y;a.x1=o.x1+dx;a.y1=o.y1+dy;a.x2=o.x2+dx;a.y2=o.y2+dy}
+    else{let x=p.x,y=p.y;const fx=end==1?a.x2:a.x1,fy=end==1?a.y2:a.y1;
+      if(ev.shiftKey){const d=Math.hypot(x-fx,y-fy),st=Math.PI/12,t=Math.round(Math.atan2(y-fy,x-fx)/st)*st;x=fx+Math.cos(t)*d;y=fy+Math.sin(t)*d}
+      if(end==1){a.x1=x;a.y1=y}else{a.x2=x;a.y2=y}}
+    drawArrows()})}
+function delArrow(id){S.arrows=S.arrows.filter(a=>a.id!==id);selArrow=null;drawArrows();save()}
+function startLink(e,id){e.preventDefault();const A=boxOf(id),x0=e.clientX,y0=e.clientY,g=document.createElementNS(NS,'path');
+  g.setAttribute('class','tmp');svg.appendChild(g);
+  track(ev=>{const q=toWorld(ev);g.setAttribute('d',curve(anchor(A,q.x,q.y),q))},ev=>{
+    g.remove();const hit=document.elementFromPoint(ev.clientX,ev.clientY),t=hit&&hit.closest('.node');
+    if(t&&t.dataset.id!==id)addEdge(id,t.dataset.id);
+    else if(!t&&hit&&view.contains(hit)&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>30){const q=toWorld(ev),n=addNode(q.x,q.y-20,'',byId(id).color,true);addEdge(id,n.id)}
+    drawEdges()})}
+
+view.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('.tools,.atools'))return;
+  const ah=e.target.closest('.ah');if(ah){startArrow(e,ah.dataset.id,ah.dataset.e);return}
+  const ab=e.target.closest('.abody');if(ab){startArrow(e,ab.dataset.id,0);return}
+  const rz=e.target.closest('.rz');if(rz){const id=rz.closest('.node').dataset.id;pick(id);startResize(e,id);return}
+  const dot=e.target.closest('.dot');if(dot){startLink(e,dot.closest('.node').dataset.id);return}
+  const h=e.target.closest('.hit');if(h){pick(null);selEdge=h.dataset.id;drawEdges();return}
+  const node=e.target.closest('.node');
+  if(node){const tx=e.target.closest('.txt');if(tx&&tx.isContentEditable)return;
+    const n=byId(node.dataset.id),p0=toWorld(e),ox=n.x,oy=n.y;pick(n.id);
+    track(ev=>{const p=toWorld(ev);n.x=ox+p.x-p0.x;n.y=oy+p.y-p0.y;paint(n)});return}
+  pick(null);const x0=e.clientX,y0=e.clientY,tx0=T.x,ty0=T.y;view.style.cursor='grabbing';
+  track(ev=>{T.x=tx0+ev.clientX-x0;T.y=ty0+ev.clientY-y0;apply()},()=>view.style.cursor='')});
+view.addEventListener('dblclick',e=>{const rz=e.target.closest('.rz');if(rz){const n=byId(rz.closest('.node').dataset.id);delete n.w;paint(n);save();return}
+  if(e.target.closest('.tools,.atools,.dot,.hit,.abody,.ah'))return;
+  const node=e.target.closest('.node');if(node){startEdit(node.dataset.id);return}
+  const p=toWorld(e);addNode(p.x-60,p.y-20,'',COLORS[0],true)});
+view.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(cx,cy,f){const r=view.getBoundingClientRect(),k=Math.min(2.5,Math.max(.2,T.k*f)),px=cx-r.left,py=cy-r.top;
+  T.x=px-(px-T.x)*(k/T.k);T.y=py-(py-T.y)*(k/T.k);T.k=k;apply();save()}
+function fit(){const r=view.getBoundingClientRect();if(!S.nodes.length&&!S.arrows.length){T={x:r.width/2,y:r.height/2,k:1};apply();return}
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;S.nodes.forEach(n=>{const b=boxOf(n.id);x1=Math.min(x1,b.x);y1=Math.min(y1,b.y);x2=Math.max(x2,b.x+b.w);y2=Math.max(y2,b.y+b.h)});
+  S.arrows.forEach(a=>{x1=Math.min(x1,a.x1,a.x2);y1=Math.min(y1,a.y1,a.y2);x2=Math.max(x2,a.x1,a.x2);y2=Math.max(y2,a.y1,a.y2)});
+  const w=x2-x1,h=y2-y1,k=Math.min(1.2,(r.width-100)/w,(r.height-120)/h);
+  T={k,x:(r.width-w*k)/2-x1*k,y:(r.height-h*k)/2-y1*k};apply()}
+
+addEventListener('keydown',e=>{if(e.target.isContentEditable||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='Tab'&&sel){e.preventDefault();child(sel)}
+  else if(e.key==='Delete'||e.key==='Backspace'){if(sel)delNode(sel);else if(selArrow)delArrow(selArrow);else if(selEdge){S.edges=S.edges.filter(x=>x.id!==selEdge);selEdge=null;drawEdges();save()}}
+  else if((e.key==='Enter'||e.key==='F2')&&sel){e.preventDefault();startEdit(sel)}
+  else if(e.key==='Escape')pick(null)});
+
+function pickImg(n){const u=prompt('Cole o endereço (URL) da imagem.\nPara usar um arquivo do computador, deixe em branco e confirme.');
+  if(u===null)return;if(u.trim()){n.img=u.trim();paint(n);save()}else{imgFor=n;$('#fImg').click()}}
+$('#fImg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!imgFor)return;const n=imgFor,rd=new FileReader();
+  rd.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,800/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;
+    c.getContext('2d').drawImage(i,0,0,c.width,c.height);n.img=c.toDataURL('image/webp',.88);paint(n);save()};i.onerror=()=>toast('Não foi possível ler essa imagem');i.src=rd.result};rd.readAsDataURL(f)};
+
+function load(d){if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.edges)){toast('Arquivo inválido');return}
+  for(const k in els)els[k].remove();els={};sel=selEdge=selArrow=null;
+  S={title:d.title||'Meu mapa',nodes:d.nodes,edges:d.edges,arrows:Array.isArray(d.arrows)?d.arrows:[]};$('#title').value=S.title;S.nodes.forEach(mk);drawEdges();drawArrows();fit()}
+function start(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(d&&Array.isArray(d.nodes)){load(d);if(d.view&&d.view.k){T=d.view;apply()}}
+  else{load({nodes:[],edges:[]});addNode(-70,-25,'Ideia central','#5b6cf0');pick(null);fit()}}
+
+$('#title').oninput=e=>{S.title=e.target.value;save()};
+$('#bAdd').onclick=()=>{const r=view.getBoundingClientRect();const n=addNode((r.width/2-T.x)/T.k-60+Math.random()*40,(r.height/2-T.y)/T.k-20+Math.random()*40,'',COLORS[0],true)};
+$('#bArrow').onclick=()=>{const r=view.getBoundingClientRect(),cx=(r.width/2-T.x)/T.k,cy=(r.height/2-T.y)/T.k,j=Math.random()*40-20;
+  const a={id:uid(),x1:cx-70,y1:cy+j,x2:cx+70,y2:cy+j,color:'#e5566d',w:5};S.arrows.push(a);pick(null);selArrow=a.id;drawArrows();save()};
+$('#atools').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="--c:${c}" aria-label="Cor"></button>`).join('')+'<button data-a="w">Espessura</button><button data-a="del">Excluir</button>';
+$('#atools').addEventListener('click',e=>{const b=e.target.closest('button'),a=S.arrows.find(x=>x.id===selArrow);if(!b||!a)return;
+  if(b.dataset.c)a.color=b.dataset.c;
+  else if(b.dataset.a==='w'){const W=[3,5,8];a.w=W[(W.indexOf(a.w||5)+1)%3]}
+  else if(b.dataset.a==='del'){delArrow(a.id);return}
+  drawArrows();save()});
+$('#bZi').onclick=()=>{const r=view.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1.2)};
+$('#bZo').onclick=()=>{const r=view.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,1/1.2)};
+$('#bFit').onclick=fit;
+$('#bNew').onclick=()=>{if(confirm('Começar um mapa novo? Salve o atual antes se quiser guardá-lo.')){load({nodes:[],edges:[]});addNode(-70,-25,'Ideia central','#5b6cf0');pick(null);fit();save()}};
+$('#bOpen').onclick=()=>$('#fMap').click();
+$('#fMap').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{load(JSON.parse(rd.result));save();toast('Mapa aberto')}catch(x){toast('Arquivo inválido')}};rd.readAsText(f)};
+$('#bSave').onclick=()=>{const b=new Blob([JSON.stringify({v:1,title:S.title,nodes:S.nodes,edges:S.edges,arrows:S.arrows})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=((S.title||'mapa').replace(/[\\/:*?"<>|]+/g,'').trim()||'mapa')+'.mapa.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Mapa salvo no computador')};
+addEventListener('resize',()=>{});
+start();
+</script>
+</body>
+</html>

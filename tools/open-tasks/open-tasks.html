@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criador de checklist</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f7;--card:#fff;--ink:#17233a;--soft:#5b6880;--line:#d3dbe8;--acc:#1f5fd1}
+@media(prefers-color-scheme:dark){:root{--bg:#111a2b;--card:#1a263c;--ink:#e8eefb;--soft:#a3b1ca;--line:#2f405f;--acc:#7fa9ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:34rem;margin:auto;background:var(--card);border-radius:10px;padding:20px}
+h1{margin:0 0 4px;font-size:1.5rem;overflow-wrap:anywhere}
+p{color:var(--soft);margin:4px 0 16px}
+input[type=text],textarea{width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0 14px}
+label.i{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+label.i input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+input:checked+span{text-decoration:line-through;color:var(--soft)}
+button{font:inherit;border:1px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 8px 0 0;background:var(--acc);color:var(--card)}
+button.s{background:transparent;color:var(--acc)}
+[hidden]{display:none}
+@media print{button{display:none}body{background:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="edit">
+<h1>Criar checklist</h1>
+<p>Preencha, baixe o arquivo e envie para quem quiser.</p>
+<label for="t">Título</label>
+<input type="text" id="t" placeholder="Ex.: Itens para a viagem">
+<label for="l">Itens (um por linha)</label>
+<textarea id="l" rows="9" placeholder="Documentos&#10;Carregador&#10;Remédios"></textarea>
+<button id="ver" class="s">Testar aqui</button>
+<button id="baixar">Baixar checklist pronta</button>
+<p id="msg" role="status"></p>
+</section>
+<section id="view" hidden>
+<h1 id="titulo"></h1>
+<p id="prog"></p>
+<div id="itens"></div>
+<button id="limpar" class="s">Desmarcar tudo</button>
+<button id="voltar" class="s" hidden>Voltar para editar</button>
+</section>
+</main>
+<script id="dados" type="application/json">null</script>
+<script>
+const $=id=>document.getElementById(id);
+const pronto=JSON.parse($('dados').textContent);
+let atual;
+function ler(){
+  const itens=$('l').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!itens.length){$('msg').textContent='Escreva pelo menos um item.';return null}
+  $('msg').textContent='';
+  return {id:Date.now().toString(36),titulo:$('t').value.trim()||'Checklist',itens};
+}
+function mostrar(d){
+  atual=d;
+  $('edit').hidden=true;$('view').hidden=false;
+  $('titulo').textContent=document.title=d.titulo;
+  let m=[];try{m=JSON.parse(localStorage.getItem('ck-'+d.id))||[]}catch(e){}
+  $('itens').replaceChildren(...d.itens.map((txt,i)=>{
+    const l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');
+    l.className='i';c.type='checkbox';c.checked=!!m[i];s.textContent=txt;
+    c.onchange=salvar;l.append(c,s);return l;
+  }));
+  contar();
+}
+const caixas=()=>[...$('itens').querySelectorAll('input')];
+function contar(){$('prog').textContent=caixas().filter(c=>c.checked).length+' de '+atual.itens.length+' feitos'}
+function salvar(){try{localStorage.setItem('ck-'+atual.id,JSON.stringify(caixas().map(c=>c.checked)))}catch(e){}contar()}
+$('limpar').onclick=()=>{caixas().forEach(c=>c.checked=false);salvar()};
+$('ver').onclick=()=>{const d=ler();if(d){mostrar(d);$('voltar').hidden=false}};
+$('voltar').onclick=()=>{$('view').hidden=true;$('edit').hidden=false};
+const original='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+$('baixar').onclick=()=>{
+  const d=ler();if(!d)return;
+  const json=JSON.stringify(d).replace(/</g,'\\u003c');
+  const html=original.replace(/(<script id="dados" type="application\/json">)null/,(_,a)=>a+json);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=(d.titulo.replace(/[\\/:*?"<>|]/g,'').trim()||'checklist')+'.html';
+  document.body.append(a);a.click();a.remove();
+  $('msg').textContent='Arquivo gerado. Procure na pasta de downloads.';
+};
+if(pronto)mostrar(pronto);
+</script>
+</body>
+</html>

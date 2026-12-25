@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Tools</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Frutiger","Segoe UI",Calibri,"Open Sans",sans-serif;color:#073b5c;min-height:100vh;overflow-x:hidden;position:relative;
+  background:linear-gradient(#1583d8 0,#6fc9f5 40%,#dff7ff 75%,#c9f0b0 100%);display:flex;flex-direction:column}
+/* colinas e bolhas */
+.hill{position:absolute;bottom:-170px;width:90vw;height:340px;border-radius:50%;background:linear-gradient(#a9e34b,#2f9e44);z-index:-1}
+.hill.a{left:-25vw}.hill.b{right:-30vw;bottom:-200px;background:linear-gradient(#c0eb75,#37b24d)}
+body{isolation:isolate}
+.bubble{position:absolute;border-radius:50%;z-index:-1;border:1px solid #ffffffaa;
+  background:radial-gradient(circle at 30% 28%,#fff 0 6%,#ffffff55 18%,#ffffff0d 60%,#ffffff66 100%)}
+header{text-align:center;padding:64px 20px 36px;color:#fff;text-shadow:0 2px 8px #04467a99}
+h1{font-size:clamp(2.6rem,9vw,4.6rem);font-weight:300;letter-spacing:-.02em}
+header p{font-size:1.15rem;margin-top:6px}
+main{flex:1;width:min(880px,100% - 32px);margin:0 auto;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-content:start}
+.card{display:flex;gap:18px;padding:22px;border-radius:22px;border:1px solid #fff;
+  background:linear-gradient(#ffffffe6,#ffffffa6 48%,#ffffff80 52%,#ffffffbf);
+  backdrop-filter:blur(10px);box-shadow:0 10px 28px #05507a40,inset 0 1px 0 #fff}
+.icon{flex:none;width:68px;height:68px;border-radius:18px;display:grid;place-items:center;font-size:2rem;position:relative;
+  background:linear-gradient(var(--c1),var(--c2));box-shadow:0 4px 10px #05507a55,inset 0 -4px 10px #ffffff66}
+.icon::after{content:"";position:absolute;inset:3px 5px 50%;border-radius:14px 14px 40% 40%;background:linear-gradient(#ffffffd9,#ffffff26)}
+h2{font-size:1.4rem;font-weight:600}
+.card p{margin:4px 0 14px;line-height:1.45}
+.btn{display:inline-block;padding:8px 28px;border-radius:99px;color:#fff;font-weight:600;text-decoration:none;text-shadow:0 1px 2px #0006;border:1px solid #0b6b2e;
+  background:linear-gradient(#8ee36b,#3fbf3f 49%,#22992f 51%,#4fc94a);box-shadow:inset 0 1px 1px #fff9,0 3px 8px #0a5c2a55}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+a:focus-visible{outline:3px solid #ff9f1c;outline-offset:3px}
+footer{text-align:center;padding:56px 20px 28px;font-weight:600}
+footer a{display:inline-block;color:#063a1c;background:#ffffffcc;padding:8px 18px;border-radius:99px}
+body{background:#6fc9f5 url("assets/fundo-natal.jpg") center/cover no-repeat}
+.hill{display:none}
+</style>
+</head>
+<body>
+<div class="bubble" style="width:130px;height:130px;left:6%;top:50px"></div>
+<div class="bubble" style="width:64px;height:64px;left:18%;top:200px"></div>
+<div class="bubble" style="width:96px;height:96px;right:9%;top:90px"></div>
+<div class="bubble" style="width:40px;height:40px;right:22%;top:36px"></div>
+<div class="hill a"></div>
+<div class="hill b"></div>
+
+<header>
+  <h1>Open Tools</h1>
+  <p>Ferramentas gratuitas e de código aberto, direto no navegador.</p>
+</header>
+
+<main id="grade"></main>
+
+<footer>
+  <!-- troque pelo endereço do seu repositório -->
+  <a href="https://github.com/SEU-USUARIO/open-tools">Ver o código no GitHub</a>
+</footer>
+
+<script>
+// Para adicionar uma ferramenta, inclua uma linha aqui e o arquivo em tools/
+const ferramentas = [
+  ["Open Clip",   "open-clip",   "🎬", "Editor de vídeo para cortar e montar seus clipes.", "#ffb347", "#f0621e"],
+  ["Open Mind",   "open-mind",   "🧠", "Mapa mental para organizar e ligar suas ideias.",   "#d9a7ff", "#8a3fd1"],
+  ["Open Sounds", "open-sounds", "🎧", "Editor de áudio para ajustar gravações e sons.",    "#6fe3ff", "#0a84c9"],
+  ["Open Tasks",  "open-tasks",  "✅", "Checklist para não esquecer nenhuma tarefa.",       "#d4f56a", "#4a9e1c"]
+];
+document.getElementById("grade").innerHTML = ferramentas.map(([nome, arq, icone, desc, c1, c2]) => `
+  <article class="card">
+    <div class="icon" style="--c1:${c1};--c2:${c2}" aria-hidden="true">${icone}</div>
+    <div>
+      <h2>${nome}</h2>
+      <p>${desc}</p>
+      <a class="btn" href="tools/${arq}/${arq}.html" aria-label="Abrir ${nome}">Abrir</a>
+    </div>
+  </article>`).join("");
+</script>
+</body>
+</html>
