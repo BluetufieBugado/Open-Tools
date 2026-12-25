@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenSounds - DAW no navegador</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<header id="projectbar">
+  <h1>🎛️ OpenSounds</h1>
+  <input type="text" id="projectName" class="pname" value="Projeto sem título" title="Nome do projeto" />
+  <button id="btnNew" title="Criar um novo projeto">🆕 Novo</button>
+  <button id="btnOpen" title="Abrir o projeto salvo neste navegador">📂 Abrir</button>
+  <button id="btnSave" class="primary" title="Salvar projeto (Ctrl+S)">💾 Salvar</button>
+  <label class="inline" title="Salva automaticamente após cada alteração"><input type="checkbox" id="autosave" checked /> Autosave</label>
+  <span id="saveStatus" class="status"></span>
+</header>
+
+<header id="transport">
+  <button id="btnPlay" class="primary">▶ Play (Espaço)</button>
+  <button id="btnStop">⏹ Stop</button>
+  <button id="btnUndo" title="Desfazer (Ctrl+Z)">↩ Desfazer</button>
+  <button id="btnRedo" title="Refazer (Ctrl+Y)">↪ Refazer</button>
+  <button id="btnAddTrack">+ Trilha</button>
+  <button id="btnImport">📂 Importar áudio</button>
+  <button id="btnExport">💾 Exportar WAV</button>
+  <input type="file" id="fileInput" accept=".wav,.mp3,.ogg,.m4a,.flac" multiple hidden />
+</header>
+
+<div id="editor">
+  <span>🎚️ Edição: <span class="sel-name" id="selName">nenhum clipe selecionado (clique num clipe)</span></span>
+  <label>Ganho: <input type="range" id="gainSlider" min="0" max="200" value="100" /> <b id="gainLabel">100%</b></label>
+  <button id="btnApplyGain">Aplicar ganho</button>
+  <button id="btnNorm">Normalizar</button>
+  <button id="btnFadeIn">Fade In</button>
+  <button id="btnFadeOut">Fade Out</button>
+  <button id="btnReverse">⇄ Inverter</button>
+  <button id="btnSplitSel" title="Cortar selecionado no playhead (S)">✂️ Cortar no playhead</button>
+  <button id="btnDelSel" class="danger" title="Apagar selecionado (Delete)">🗑 Apagar</button>
+</div>
+
+<div id="toolbar">
+  <span>Playhead: <b id="timeLabel">0:00.0</b></span>
+  <label>Zoom: <input type="range" id="zoom" min="20" max="250" value="80" /></label>
+  <button id="btnStart" title="Ir para o início (Home)">⏮ Início</button>
+  <button id="btnLeft" title="Voltar 5s (←)">◀ -5s</button>
+  <button id="btnRight" title="Avançar 5s (→)">+5s ▶</button>
+  <button id="btnEnd" title="Ir para o fim (End)">Fim ⏭</button>
+  <label title="Mantém o playhead visível durante play e navegação"><input type="checkbox" id="follow" checked /> Seguir playhead</label>
+  <label>Trilha destino (vale p/ 1 arquivo):
+    <select id="targetTrack"></select>
+  </label>
+</div>
+
+<div id="timeline-wrap">
+  <div id="timeline">
+    <div id="ruler"></div>
+    <div id="tracks"></div>
+    <div id="playhead"></div>
+  </div>
+</div>
+
+<p class="hint">
+  Atalhos: <b>Espaço</b> = play/pause, <b>Ctrl+Z</b> = desfazer, <b>Ctrl+Y</b> = refazer, <b>Ctrl+S</b> = salvar, <b>S</b> = cortar, <b>Delete</b> = apagar,
+  <b>←/→</b> = ±1s, <b>Shift+←/→</b> ou botões ∓5s = pular 5s, <b>Home/End</b> = início/fim, <b>Shift+rodinha</b> = rolar fino.<br/>
+  Importação: 1 arquivo vai para a trilha destino; vários arquivos criam uma faixa para cada um, alinhados no playhead.<br/>
+  Edição: clique num clipe e use a barra 🎚️ acima (ganho, normalizar, fade in/out, inverter).<br/>
+  Projeto: <b>💾 Salvar</b> guarda tudo (inclusive os áudios) no navegador via IndexedDB. O autosave salva sozinho após cada alteração.
+</p>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

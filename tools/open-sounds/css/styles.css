@@ -1,0 +1,46 @@
+* { box-sizing: border-box; font-family: Segoe UI, Arial, sans-serif; }
+html, body { height: 100%; }
+body { margin: 0; background: #121218; color: #eee; display: flex; flex-direction: column; overflow: hidden; }
+
+header { padding: 10px 16px; background: #1c1c26; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0 12px 0 0; color: #7cf29c; }
+#transport { background: #181822; border-top: 1px solid #2a2a38; }
+#projectbar .pname {
+  background: #111; color: #fff; border: 1px solid #333; border-radius: 6px;
+  padding: 6px 8px; min-width: 180px; font-size: 13px;
+}
+#projectbar .inline { font-size: 13px; color: #bbb; display: flex; align-items: center; gap: 4px; }
+#projectbar .status { font-size: 12px; color: #8fd6a1; margin-left: 4px; }
+
+button { background: #2a2a3a; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button:hover { background: #3a3a55; }
+button.primary { background: #2e7d32; border-color: #2e7d32; }
+button.danger { background: #6e2222; }
+button:disabled { cursor: default; }
+
+#editor { padding: 10px 16px; display: flex; gap: 8px; align-items: center; background: #20202f; border-top: 1px solid #333; flex-wrap: wrap; font-size: 13px; }
+#editor input[type=range] { width: 120px; }
+#editor .sel-name { color: #7cf29c; font-weight: bold; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#toolbar { padding: 10px 16px; display: flex; gap: 10px; align-items: center; background: #181822; border-top: 1px solid #2a2a38; flex-wrap: wrap; font-size: 13px; }
+
+#timeline-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px; }
+#timeline { position: relative; min-width: 800px; }
+#ruler { height: 24px; position: relative; background: #1a1a25; border-radius: 4px; margin-bottom: 6px; }
+#playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff5252; z-index: 20; pointer-events: none; }
+
+.track { display: flex; margin-bottom: 8px; align-items: stretch; }
+.track-info { width: 170px; min-width: 170px; max-width: 170px; background: #1e1e2c; border-radius: 6px; padding: 8px; margin-right: 8px; position: sticky; left: 0; z-index: 15; align-self: flex-start; min-height: 128px; box-shadow: 4px 0 8px rgba(0,0,0,.4); }
+.track-info input[type=text] { width: 100%; background: #111; color: #fff; border: 1px solid #333; border-radius: 4px; padding: 4px; }
+.track-lane { position: relative; flex: 1 0 auto; min-height: 128px; background: #1a1a28; border-radius: 6px; border: 1px dashed #333; }
+
+.clip { position: absolute; top: 8px; height: 112px; min-width: 132px; background: #2f4b7c; border: 2px solid #6ea8ff; border-radius: 8px; overflow: hidden; cursor: grab; display: flex; flex-direction: column; }
+.clip.selected { border-color: #ffeb3b; box-shadow: 0 0 0 2px #ffeb3b66; }
+.clip canvas { display: block; width: 100%; height: 52px; flex-shrink: 0; }
+.clip .label { font-size: 11px; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.clip .actions { display: flex; gap: 4px; padding: 4px 6px 6px 6px; margin-top: auto; justify-content: flex-start; background: rgba(0,0,0,.35); }
+.clip .actions button { padding: 4px 8px; font-size: 13px; line-height: 1; flex: 0 0 auto; min-width: 34px; }
+.handle { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; background: rgba(255,255,255,.15); }
+.handle.left { left: 0; } .handle.right { right: 0; }
+
+.hint { color: #999; font-size: 13px; padding: 0 16px 16px 16px; margin: 0; }
