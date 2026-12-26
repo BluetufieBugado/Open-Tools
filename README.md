@@ -31,4 +31,4 @@ Encontrou um problema ou tem uma ideia? Abra uma *issue*. Para mudanças no cód
 
 ## Licença
 
-A definir (adicione um arquivo `LICENSE`).
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
