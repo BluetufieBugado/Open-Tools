@@ -10,7 +10,7 @@ Ferramentas gratuitas e de código aberto, direto no navegador.
 | Open Mind | Mapas mentais com blocos, setas e imagens | [Usar](https://BluetufieBugado.github.io/open-tools/tools/open-mind/open-mind.html) · [Sobre](docs/open-mind.md) |
 | Open Sounds | Editor de áudio com várias trilhas | [Usar](https://BluetufieBugado.github.io/open-tools/tools/open-sounds/open-sounds.html) · [Sobre](docs/open-sounds.md) |
 | Open Tasks | Cria checklists que você pode enviar a outras pessoas | [Usar](https://BluetufieBugado.github.io/open-tools/tools/open-tasks/open-tasks.html) · [Sobre](docs/open-tasks.md) |
-| Open Design | Criação de designs | [Usar](https://BluetufieBugado.github.io/open-tools/tools/open-design/open-design.html) · [Sobre](docs/open-design.md) |
+| Open Design | Criação de posts para redes sociais | [Usar](https://BluetufieBugado.github.io/open-tools/tools/open-design/open-design.html) · [Sobre](docs/open-design.md) |
 
 ## Estrutura
 
