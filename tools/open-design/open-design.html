@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenDesign</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lobster&family=Montserrat&family=Pacifico&family=Playfair+Display&display=swap">
+<style>
+:root{--bg:#dfe6e4;--painel:#fff;--tinta:#17302d;--cor:#0f766e;--linha:#c3d0cd}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px "Trebuchet MS",sans-serif;background:var(--bg);color:var(--tinta)}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--painel);border-bottom:1px solid var(--linha)}
+h1{font-size:18px;margin:0 auto 0 0}
+button,select,input{font:inherit;padding:7px 10px;border:1px solid var(--linha);border-radius:6px;background:#fff;color:inherit}
+button{cursor:pointer}
+button:hover,:focus-visible{border-color:var(--cor);outline:2px solid var(--cor)}
+.forte{background:var(--cor);color:#fff}
+input[type=color]{width:42px;height:36px;padding:3px}
+main{flex:1;display:flex;min-height:0}
+aside{width:270px;padding:12px;background:var(--painel);overflow:auto;display:flex;flex-direction:column;gap:8px}
+#palco{flex:1;overflow:auto;display:grid;place-items:center;padding:16px}
+#res{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#res img{width:100%;height:90px;object-fit:cover;border-radius:5px;cursor:pointer}
+@media(max-width:700px){main{flex-direction:column-reverse}aside{width:100%;height:42%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>OpenDesign</h1>
+  <button id="salvar">Salvar projeto</button>
+  <label>Abrir projeto <input type="file" id="abrir" accept=".json"></label>
+  <select id="formato" aria-label="Formato">
+    <option value="1080x1080">Post quadrado</option>
+    <option value="1080x1920">Story</option>
+    <option value="1280x720">Capa de vídeo</option>
+  </select>
+  <label>Fundo <input type="color" id="fundo" value="#ffffff"></label>
+  <label>Cor do item <input type="color" id="cor" value="#0f766e"></label>
+  <button id="frente">Trazer à frente</button>
+  <button id="tras">Enviar para trás</button>
+  <button id="apagar">Apagar</button>
+  <button id="baixar" class="forte">Baixar PNG</button>
+</header>
+<main>
+  <aside>
+    <button data-add="texto">Adicionar texto</button>
+    <label>Fonte <select id="letra" style="width:100%"><option>Trebuchet MS</option><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option><option>Montserrat</option><option>Playfair Display</option><option>Bebas Neue</option><option>Lobster</option><option>Pacifico</option></select></label>
+    <label>Moldura da foto <select id="moldura" style="width:100%">
+      <option value="">Escolha...</option>
+      <option value="nenhuma">Sem moldura</option>
+      <option value="circulo">Círculo</option>
+      <option value="arredondada">Cantos arredondados</option>
+      <option value="estrela">Estrela</option>
+      <option value="coracao">Coração</option>
+      <option value="borda">Borda (usa a cor do item)</option>
+    </select></label>
+    <button data-add="ret">Retângulo</button>
+    <button data-add="circ">Círculo</button>
+    <button data-add="tri">Triângulo</button>
+    <label>Sua imagem <input type="file" id="arquivo" accept="image/*" style="width:100%"></label>
+    <select id="fonte" aria-label="Fonte das fotos">
+      <option value="openverse">Openverse (sem chave)</option>
+      <option value="pixabay">Pixabay</option>
+    </select>
+    <input id="chave" type="password" placeholder="Cole sua chave da API" hidden>
+    <input id="busca" placeholder="Buscar fotos grátis (em inglês)">
+    <button id="buscar">Buscar fotos</button>
+    <small id="aviso">Escolha a fonte e digite o que procura.</small>
+    <div id="res"></div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;min-height:0">
+  <nav style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px">
+    <button id="ant">Anterior</button><span id="num">Página 1 de 1</span><button id="prox">Próxima</button>
+    <button id="nova">Nova página</button><button id="excluir">Excluir página</button>
+  </nav>
+  <div id="palco"><canvas id="c"></canvas></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const c = new fabric.Canvas('c', {backgroundColor:'#ffffff', preserveObjectStacking:true});
+let W = 1080, H = 1080;
+
+function ajustar(){
+  [W,H] = $('formato').value.split('x').map(Number);
+  const p = $('palco');
+  const z = Math.min((p.clientWidth-32)/W, (p.clientHeight-32)/H);
+  c.setDimensions({width:W*z, height:H*z});
+  c.setZoom(z);
+}
+$('formato').onchange = ajustar;
+onresize = ajustar;
+ajustar();
+
+function por(o){
+  o.set({left:W/2, top:H/2, originX:'center', originY:'center'});
+  c.add(o); c.setActiveObject(o); c.requestRenderAll();
+}
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+  const fill = $('cor').value;
+  const t = b.dataset.add;
+  if(t==='texto') por(new fabric.IText('Clique duas vezes',{fill, fontSize:80, fontFamily:$('letra').value}));
+  if(t==='ret') por(new fabric.Rect({fill, width:400, height:250}));
+  if(t==='circ') por(new fabric.Circle({fill, radius:160}));
+  if(t==='tri') por(new fabric.Triangle({fill, width:320, height:280}));
+});
+
+function imagem(url){
+  fabric.Image.fromURL(url, (img, erro) => {
+    if(erro || !img.width){ $('aviso').textContent = 'Não deu para carregar essa imagem. Tente outra.'; return; }
+    img.scale(Math.min(W*.8/img.width, H*.8/img.height));
+    por(img);
+  }, {crossOrigin:'anonymous'});
+}
+$('arquivo').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => imagem(r.result);
+  r.readAsDataURL(f);
+  e.target.value = '';
+};
+
+async function buscar(){
+  const q = $('busca').value.trim();
+  if(!q) return;
+  $('aviso').textContent = 'Buscando...';
+  $('res').innerHTML = '';
+  try{
+    const fonte = $('fonte').value, chave = $('chave').value.trim(), t = encodeURIComponent(q);
+    if(fonte!=='openverse' && !chave){ $('aviso').textContent = 'Cole a chave da API dessa fonte.'; return; }
+    const url = {
+      openverse: 'https://api.openverse.org/v1/images/?license=cc0,pdm&page_size=20&q=' + t,
+      pixabay: 'https://pixabay.com/api/?per_page=20&safesearch=true&key=' + encodeURIComponent(chave) + '&q=' + t
+    }[fonte];
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('erro ' + r.status + ': ' + (await r.text()).slice(0,120));
+    const d = await r.json();
+    const results =
+      fonte==='pixabay' ? d.hits.map(f => ({thumbnail:f.previewURL, grande:f.webformatURL, title:f.tags})) :
+      d.results.map(f => ({thumbnail:f.thumbnail, grande:f.thumbnail, title:f.title}));
+    $('aviso').textContent = results.length ? 'Clique numa foto para usar.' : 'Nada encontrado. Tente outra palavra.';
+    results.forEach(f => {
+      const i = new Image();
+      i.src = f.thumbnail; i.alt = f.title || q;
+      i.onclick = () => imagem(f.grande);
+      $('res').appendChild(i);
+    });
+  }catch(e){
+    $('aviso').textContent = 'A busca falhou (' + e.message + ')';
+  }
+}
+$('buscar').onclick = buscar;
+$('fonte').onchange = () => { $('chave').hidden = $('fonte').value==='openverse'; $('chave').value = ''; $('res').innerHTML = ''; };
+$('busca').onkeydown = e => { if(e.key==='Enter') buscar(); };
+
+$('letra').onchange = async e => {
+  const f = e.target.value;
+  try{ await document.fonts.load('80px "' + f + '"'); }catch{}
+  c.getActiveObjects().forEach(o => { if(o.type==='i-text'){ o.set('fontFamily', f); o.initDimensions(); o.setCoords(); } });
+  c.requestRenderAll();
+};
+$('moldura').onchange = e => {
+  const tipo = e.target.value, fotos = c.getActiveObjects().filter(o => o.type==='image');
+  e.target.value = '';
+  if(!fotos.length){ $('aviso').textContent = 'Selecione uma foto antes de escolher a moldura.'; return; }
+  fotos.forEach(o => {
+    const m = Math.min(o.width, o.height), centro = {originX:'center', originY:'center'};
+    let forma = null;
+    if(tipo==='circulo') forma = new fabric.Circle({radius:m/2, ...centro});
+    if(tipo==='arredondada') forma = new fabric.Rect({width:o.width, height:o.height, rx:m*.12, ry:m*.12, ...centro});
+    if(tipo==='estrela'){
+      const pontos = Array.from({length:10}, (_,i) => {
+        const r = i%2 ? 22 : 50, a = i*Math.PI/5 - Math.PI/2;
+        return {x:r*Math.cos(a), y:r*Math.sin(a)};
+      });
+      forma = new fabric.Polygon(pontos, centro);
+    }
+    if(tipo==='coracao') forma = new fabric.Path('M50 90 C20 68 0 50 0 28 C0 12 12 0 27 0 C37 0 46 6 50 15 C54 6 63 0 73 0 C88 0 100 12 100 28 C100 50 80 68 50 90 Z', centro);
+    if(forma && (tipo==='estrela' || tipo==='coracao')) forma.scale(m/Math.max(forma.width, forma.height));
+    o.set({clipPath:forma, stroke: tipo==='borda' ? $('cor').value : null, strokeWidth: tipo==='borda' ? m*.05 : 0, dirty:true});
+    o.setCoords();
+  });
+  c.requestRenderAll();
+};
+$('fundo').oninput = e => { c.backgroundColor = e.target.value; c.requestRenderAll(); };
+$('cor').oninput = e => {
+  c.getActiveObjects().forEach(o => { if(o.type!=='image') o.set('fill', e.target.value); });
+  c.requestRenderAll();
+};
+$('frente').onclick = () => { c.getActiveObjects().forEach(o => c.bringToFront(o)); c.requestRenderAll(); };
+$('tras').onclick = () => { c.getActiveObjects().forEach(o => c.sendToBack(o)); c.requestRenderAll(); };
+function apagar(){
+  c.getActiveObjects().forEach(o => c.remove(o));
+  c.discardActiveObject(); c.requestRenderAll();
+}
+$('apagar').onclick = apagar;
+document.addEventListener('keydown', e => {
+  const digitando = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || c.getActiveObject()?.isEditing;
+  if(!digitando && (e.key==='Delete' || e.key==='Backspace')) apagar();
+});
+$('baixar').onclick = () => {
+  try{
+    const a = document.createElement('a');
+    a.href = c.toDataURL({format:'png', multiplier:1/c.getZoom()});
+    a.download = 'pagina-' + (atual+1) + '.png';
+    a.click();
+  }catch{
+    $('aviso').textContent = 'Uma das fotos bloqueou a exportação. Remova-a e tente de novo.';
+  }
+};
+
+let paginas = [null], atual = 0, ocupado = false, alterado = false;
+const vazia = () => ({objects:[], background:'#ffffff'});
+const guardar = () => { paginas[atual] = c.toJSON(); };
+function mostrar(i){
+  atual = i; ocupado = true;
+  c.discardActiveObject();
+  const dados = paginas[i] || vazia();
+  c.loadFromJSON(dados, () => {
+    $('fundo').value = c.backgroundColor || '#ffffff';
+    $('num').textContent = 'Página ' + (i+1) + ' de ' + paginas.length;
+    c.requestRenderAll(); ocupado = false;
+  });
+}
+function ir(i){
+  if(ocupado || i<0 || i>=paginas.length) return;
+  guardar(); mostrar(i);
+}
+$('ant').onclick = () => ir(atual-1);
+$('prox').onclick = () => ir(atual+1);
+$('nova').onclick = () => {
+  if(ocupado) return;
+  guardar(); paginas.splice(atual+1, 0, vazia()); alterado = true; mostrar(atual+1);
+};
+$('excluir').onclick = () => {
+  if(ocupado || !confirm('Excluir esta página?')) return;
+  paginas.splice(atual, 1);
+  if(!paginas.length) paginas = [vazia()];
+  alterado = true; mostrar(Math.min(atual, paginas.length-1));
+};
+$('salvar').onclick = () => {
+  if(ocupado) return;
+  guardar();
+  const blob = new Blob([JSON.stringify({formato:$('formato').value, paginas})], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'projeto-opendesign.json';
+  a.click();
+  alterado = false;
+};
+$('abrir').onchange = async e => {
+  const arq = e.target.files[0];
+  e.target.value = '';
+  if(!arq || ocupado) return;
+  try{
+    const d = JSON.parse(await arq.text());
+    if(!Array.isArray(d.paginas) || !d.paginas.length) throw new Error();
+    const letras = d.paginas.flatMap(p => p.objects.map(o => o.fontFamily).filter(Boolean));
+    await Promise.all(letras.map(f => document.fonts.load('80px "' + f + '"').catch(() => {})));
+    paginas = d.paginas; $('formato').value = d.formato; ajustar(); mostrar(0); alterado = false;
+  }catch{
+    $('aviso').textContent = 'Esse arquivo não é um projeto válido.';
+  }
+};
+c.on('object:added', () => { if(!ocupado) alterado = true; });
+c.on('object:modified', () => { alterado = true; });
+c.on('object:removed', () => { if(!ocupado) alterado = true; });
+c.on('text:changed', () => { alterado = true; });
+['fundo','cor','letra','moldura','formato'].forEach(id => $(id).addEventListener('change', () => { alterado = true; }));
+['frente','tras'].forEach(id => $(id).addEventListener('click', () => { alterado = true; }));
+onbeforeunload = e => { if(alterado){ e.preventDefault(); e.returnValue = ''; } };
+</script>
+</body>
+</html>
