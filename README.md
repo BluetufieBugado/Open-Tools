@@ -2,7 +2,7 @@
 
 Ferramentas gratuitas e de código aberto, direto no navegador.
 
-**Site:** https://BluetufieBugado.github.io/open-tools/
+**Site:** [https://BluetufieBugado.github.io/open-tools/](https://bluetufiebugado.github.io/Open-Tools/)
 
 | Ferramenta | O que faz | Links |
 |---|---|---|
