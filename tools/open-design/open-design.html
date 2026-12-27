@@ -55,6 +55,11 @@ button:hover{filter:brightness(1.06) saturate(1.2)}
   </select>
   <label>Fundo <input type="color" id="fundo" value="#ffffff"></label>
   <label>Cor do item <input type="color" id="cor" value="#0f766e"></label>
+  <button id="centralizar">Centralizar</button>
+  <label><input type="checkbox" id="ima" checked> Ajuste ao centro</label>
+  <button id="copiar">Copiar</button>
+  <button id="colar">Colar</button>
+  <label id="caixaTam" hidden>Tamanho do texto <input type="number" id="tam" min="8" max="600" style="width:80px"></label>
   <button id="frente">Trazer à frente</button>
   <button id="tras">Enviar para trás</button>
   <button id="apagar">Apagar</button>
@@ -123,7 +128,7 @@ function por(o){
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
   const fill = $('cor').value;
   const t = b.dataset.add;
-  if(t==='texto') por(new fabric.IText('Clique duas vezes',{fill, fontSize:80, fontFamily:$('letra').value}));
+  if(t==='texto') por(new fabric.Textbox('Clique duas vezes',{width:W*.7, textAlign:'center', fill, fontSize:80, fontFamily:$('letra').value}));
   if(t==='ret') por(new fabric.Rect({fill, width:400, height:250}));
   if(t==='circ') por(new fabric.Circle({fill, radius:160}));
   if(t==='tri') por(new fabric.Triangle({fill, width:320, height:280}));
@@ -236,11 +241,12 @@ $('baixar').onclick = () => {
 
 let paginas = [null], atual = 0, ocupado = false, alterado = false;
 const vazia = () => ({objects:[], background:'#ffffff'});
-const guardar = () => { paginas[atual] = c.toJSON(); };
+const guardar = () => { c.discardActiveObject(); paginas[atual] = c.toJSON(['selectable','evented']); };
 function mostrar(i){
   atual = i; ocupado = true;
   c.discardActiveObject();
   const dados = paginas[i] || vazia();
+  dados.objects.forEach(converterTexto);
   c.loadFromJSON(dados, () => {
     $('fundo').value = c.backgroundColor || '#ffffff';
     $('num').textContent = 'Página ' + (i+1) + ' de ' + paginas.length;
@@ -294,6 +300,94 @@ c.on('text:changed', () => { alterado = true; });
 ['fundo','cor','letra','moldura','formato'].forEach(id => $(id).addEventListener('change', () => { alterado = true; }));
 ['frente','tras'].forEach(id => $(id).addEventListener('click', () => { alterado = true; }));
 onbeforeunload = e => { if(alterado){ e.preventDefault(); e.returnValue = ''; } };
+
+// Centralização: ímã nos eixos X e Y ao arrastar, com linhas-guia
+let guiaX = false, guiaY = false;
+c.on('object:moving', ({target:o, e}) => {
+  const p = o.getCenterPoint(), folga = 10/c.getZoom();
+  const ativo = $('ima').checked && !e.altKey;
+  guiaX = ativo && Math.abs(p.x-W/2) <= folga;
+  guiaY = ativo && Math.abs(p.y-H/2) <= folga;
+  if(guiaX || guiaY){
+    o.setPositionByOrigin(new fabric.Point(guiaX ? W/2 : p.x, guiaY ? H/2 : p.y), 'center', 'center');
+    o.setCoords();
+  }
+});
+c.on('after:render', () => {
+  if(!guiaX && !guiaY) return;
+  const x = c.getContext();
+  x.save();
+  x.strokeStyle = '#ff2d96'; x.lineWidth = 1; x.setLineDash([6,4]);
+  x.beginPath();
+  if(guiaX){ x.moveTo(c.width/2, 0); x.lineTo(c.width/2, c.height); }
+  if(guiaY){ x.moveTo(0, c.height/2); x.lineTo(c.width, c.height/2); }
+  x.stroke();
+  x.restore();
+});
+c.on('mouse:up', () => { guiaX = guiaY = false; c.requestRenderAll(); });
+$('centralizar').onclick = () => {
+  const o = c.getActiveObject();
+  if(!o){ $('aviso').textContent = 'Selecione um item para centralizar.'; return; }
+  o.setPositionByOrigin(new fabric.Point(W/2, H/2), 'center', 'center');
+  o.setCoords(); c.requestRenderAll(); alterado = true;
+};
+
+// Texto: as laterais mudam a largura (quebra de linha) e os cantos, o tamanho, sem distorcer
+c.uniScaleKey = null;   // Shift não estica os cantos
+c.altActionKey = null;  // Shift não inclina pelas laterais
+const ehTexto = o => !!o && (o.type==='textbox' || o.type==='i-text');
+function converterTexto(o){ // projetos salvos antes desta versão
+  if(!ehTexto(o)) return;
+  o.selectable = o.evented = true; // destrava textos salvos durante a edição
+  const sx = o.scaleX || 1, sy = o.scaleY || 1;
+  Object.assign(o, {type:'textbox', fontSize:o.fontSize*sy, width:o.width*sx, scaleX:1, scaleY:1});
+}
+c.on('object:added', ({target:o}) => { if(ehTexto(o)) o.setControlsVisibility({mt:false, mb:false}); });
+
+function mostrarTamanho(){
+  const o = c.getActiveObject();
+  $('caixaTam').hidden = !ehTexto(o);
+  if(ehTexto(o)) $('tam').value = Math.round(o.fontSize*o.scaleY);
+  if(o?.type==='activeSelection' && o.getObjects().some(ehTexto)) o.setControlsVisibility({mt:false, mb:false});
+}
+['selection:created','selection:updated','selection:cleared','object:modified','object:scaling'].forEach(n => c.on(n, mostrarTamanho));
+$('tam').oninput = () => {
+  const o = c.getActiveObject(), v = Number($('tam').value);
+  if(!ehTexto(o) || v<8 || v>600) return;
+  o.set({width:o.width*o.scaleX, fontSize:v, scaleX:1, scaleY:1});
+  o.initDimensions(); o.setCoords(); c.requestRenderAll(); alterado = true;
+};
+
+// Copiar, recortar e colar (funciona também entre páginas)
+let copiado = null;
+function copiar(){
+  const o = c.getActiveObject();
+  if(!o) return;
+  o.clone(copia => { copiado = copia; $('aviso').textContent = 'Copiado! Use Colar ou Ctrl+V.'; });
+}
+function colar(){
+  if(!copiado || ocupado) return;
+  copiado.set({left:copiado.left+30, top:copiado.top+30});
+  copiado.clone(novo => {
+    c.discardActiveObject();
+    if(novo.type==='activeSelection'){
+      novo.canvas = c;
+      novo.forEachObject(o => c.add(o));
+      novo.setCoords();
+    } else c.add(novo);
+    c.setActiveObject(novo); c.requestRenderAll(); alterado = true;
+  });
+}
+$('copiar').onclick = copiar;
+$('colar').onclick = colar;
+document.addEventListener('keydown', e => {
+  if(!(e.ctrlKey || e.metaKey)) return;
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || c.getActiveObject()?.isEditing) return;
+  const k = e.key.toLowerCase();
+  if(k==='c' && c.getActiveObject()){ e.preventDefault(); copiar(); }
+  if(k==='x' && c.getActiveObject()){ e.preventDefault(); copiar(); apagar(); }
+  if(k==='v' && copiado){ e.preventDefault(); colar(); }
+});
 
 const modelos = {
   promo:{busca:'coffee', veu:'rgba(60,25,10,.55)', textos:[['SÓ ESTA SEMANA',.22,.05,'Montserrat','#ffd9a0'],['50% OFF',.45,.2,'Bebas Neue','#ffffff'],['em todos os cafés',.67,.07,'Pacifico','#ffffff']]},
