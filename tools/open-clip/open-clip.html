@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OpenClip</title>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tema-clip")||"aero"}catch(e){document.documentElement.dataset.theme="aero"}</script>
 <style>
 :root{--bg:#f3f4f6;--pn:#fff;--tx:#14181f;--mt:#667085;--bd:#d6dae1;--ac:#0a7d6b;--ac2:#e8f5f2;--cl:#cfe9e4;--tc:#fde7c2;--au:#dbe6fb;--ph:#d92d20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--pn:#1e2229;--tx:#e8ebf0;--mt:#98a2b3;--bd:#343a45;--ac:#2cc4a9;--ac2:#18332e;--cl:#1d4a42;--tc:#5a4416;--au:#23365a;--ph:#ff6a5c}}
+:root[data-theme="escuro"]{color-scheme:dark;--bg:#15181d;--pn:#1e2229;--tx:#e8ebf0;--mt:#98a2b3;--bd:#343a45;--ac:#2cc4a9;--ac2:#18332e;--cl:#1d4a42;--tc:#5a4416;--au:#23365a;--ph:#ff6a5c}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column}
@@ -47,6 +48,40 @@ aside label{display:block;margin:8px 0 2px;color:var(--mt);font-size:12px}
 progress{width:100%}
 .empty{color:var(--mt);padding:16px;text-align:center}
 @media(max-width:760px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--bd);max-height:150px}}
+:root[data-theme="aero"]{color-scheme:light;
+/* ===== Tema Frutiger Aero ===== */
+--bg:#dff4ff;--pn:rgba(255,255,255,.62);--tx:#06324f;--mt:#3d6480;--bd:rgba(40,130,190,.35);--ac:#0878c9;--cl:linear-gradient(#e9ffd2,#a9e66b 48%,#86d63f 52%,#b4ec6c);--tc:linear-gradient(#fff8d6,#ffdc73 48%,#ffc93c 52%,#ffe08a);--au:linear-gradient(#e4f6ff,#96d6ff 48%,#62bfff 52%,#a5e0ff);--sky:linear-gradient(180deg,#2ea3ee,#8fd6ff 45%,#e4f8ff 78%);--glass:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.5));--gel:linear-gradient(#fff,#e3f4ff 48%,#c2e5fb 52%,#e6f8ff);
+
+
+body{font-family:"Frutiger","Segoe UI","Myriad Pro",system-ui,sans-serif;background:
+ radial-gradient(ellipse 75% 24% at 12% 104%,#6fc62f 0 68%,transparent 69%),
+ radial-gradient(ellipse 80% 19% at 85% 104%,#9bdc3c 0 68%,transparent 69%),
+ radial-gradient(circle at 18% 28%,rgba(255,255,255,.55) 0 8px,rgba(255,255,255,.12) 30px,rgba(255,255,255,.45) 44px,transparent 46px),
+ radial-gradient(circle at 68% 18%,rgba(255,255,255,.5) 0 5px,rgba(255,255,255,.12) 18px,rgba(255,255,255,.4) 26px,transparent 28px),
+ radial-gradient(circle at 62% 55%,rgba(255,255,255,.4) 0 14px,rgba(255,255,255,.08) 55px,rgba(255,255,255,.35) 76px,transparent 78px),
+ var(--sky)}
+header,aside,.bar,.tl,#rel>div,#prog div:first-child{background:var(--glass);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,60,110,.18)}
+header,aside,.tl,.bar{border:1px solid var(--bd);border-radius:14px}
+header{margin:8px 8px 0}
+header h1{font-size:21px;font-weight:600;color:var(--tx);text-shadow:0 0 8px rgba(110,200,255,.8)}
+header h1::before{content:"";display:inline-block;width:20px;height:20px;margin-right:7px;vertical-align:-3px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0 12%,#7fe0ff 32%,#0878c9 75%,#6ff0d0);box-shadow:0 1px 4px rgba(0,60,120,.5)}
+main{margin:8px 8px 0;gap:8px}
+.bar{margin:0 8px}.tl{margin:8px}
+button,select,input:not([type=range]):not([type=checkbox]):not([type=color]){background:var(--gel);border:1px solid rgba(30,120,185,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 3px rgba(0,60,110,.25)}
+button{border-radius:999px;padding:6px 13px}
+select,input{border-radius:9px}
+button:hover{filter:brightness(1.07);box-shadow:inset 0 1px 0 #fff,0 0 10px #5cd3ff}
+button:active{transform:translateY(1px)}
+button.p,#play{color:#fff;text-shadow:0 1px 2px rgba(0,50,0,.55);border-color:#2b7d12;background:linear-gradient(#b9ee7e,#63c425 48%,#3fa312 52%,#70ce2c)}
+input[type=checkbox],input[type=range],progress{accent-color:#1c9be8}
+canvas{border:4px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 10px 28px rgba(0,50,100,.4)}
+.time{background:var(--glass);border-radius:999px;padding:4px 10px;color:var(--tx)}
+.ruler{background:var(--gel)}
+.blk{border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 5px rgba(0,50,90,.28)}
+.blk.s{border-color:var(--ac);box-shadow:0 0 0 2px #fff,0 0 12px 3px #35c4ff}
+.ph{background:#ff5a1f;box-shadow:0 0 7px #ff9a3d}
+@media(max-width:760px){main{margin:6px 6px 0}header{margin:6px 6px 0}.bar{margin:0 6px}.tl{margin:6px}}
+}
 </style>
 </head>
 <body>
@@ -62,6 +97,7 @@ progress{width:100%}
  <select id="fit" title="Como o vídeo ocupa o quadro"><option value="contain">Ajustar (com barras)</option><option value="cover">Preencher (cortando)</option></select>
  <select id="res" style="width:auto" title="Resolução da exportação (lado menor)"><option value="1080">1080p</option><option value="720">720p</option><option value="540">540p</option></select>
  <button class="p" id="exp">Exportar MP4</button>
+<select id="tema" aria-label="Tema" title="Tema" style="width:auto"><option value="aero">Frutiger Aero</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select>
 </header>
 <main>
  <div class="stage">
@@ -441,5 +477,6 @@ $('#rgo').onclick=finishOpen;
 $('#rcn').onclick=()=>{pend=null;$('#rel').style.display='none'};
 render();show(0);
 </script>
+<script>(()=>{const t=document.getElementById("tema"),r=document.documentElement;t.value=r.dataset.theme;t.onchange=()=>{r.dataset.theme=t.value;try{localStorage.setItem("tema-clip",t.value)}catch(e){}}})()</script>
 </body>
 </html>

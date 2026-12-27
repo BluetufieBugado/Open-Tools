@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa mental</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tema-mind")||"aero"}catch(e){document.documentElement.dataset.theme="aero"}</script>
 <style>
 :root{--bg:#eef1f6;--dot:#cdd4e0;--surface:#fff;--ink:#1f2a3c;--mute:#6b778c;--line:#8d99ae;--acc:#4f5bd5;--bar:#fffffff2;--sh:0 1px 2px #1f2a3c14,0 6px 18px #1f2a3c14}
-@media(prefers-color-scheme:dark){:root{--bg:#161b26;--dot:#2a3345;--surface:#1f2635;--ink:#e6eaf2;--mute:#97a3b8;--line:#5d6b85;--acc:#8b95ff;--bar:#1f2635f2;--sh:0 1px 2px #0006,0 6px 18px #0005}}
+:root[data-theme="escuro"]{color-scheme:dark;--bg:#161b26;--dot:#2a3345;--surface:#1f2635;--ink:#e6eaf2;--mute:#97a3b8;--line:#5d6b85;--acc:#8b95ff;--bar:#1f2635f2;--sh:0 1px 2px #0006,0 6px 18px #0005}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
@@ -62,6 +63,34 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+:root[data-theme="aero"]{color-scheme:light;
+/* ===== Tema Frutiger Aero ===== */
+--surface:#f4fbff;--ink:#06324f;--mute:#264f6e;--dot:#7fbfe6;--acc:#0878c9;--bar:rgba(240,250,255,.92);--sh:0 5px 14px rgba(0,55,100,.28);--sky:linear-gradient(180deg,#45afee,#a5deff 48%,#eafaff 80%);--glass:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.5));--gel:linear-gradient(#fff,#e3f4ff 48%,#c2e5fb 52%,#e6f8ff);
+
+
+body{font-family:"Frutiger","Segoe UI","Myriad Pro",system-ui,sans-serif;background:
+ radial-gradient(ellipse 75% 24% at 12% 104%,#6fc62f 0 68%,transparent 69%),
+ radial-gradient(ellipse 80% 19% at 85% 104%,#9bdc3c 0 68%,transparent 69%),
+ radial-gradient(circle at 16% 30%,rgba(255,255,255,.55) 0 8px,rgba(255,255,255,.12) 30px,rgba(255,255,255,.45) 44px,transparent 46px),
+ radial-gradient(circle at 70% 22%,rgba(255,255,255,.5) 0 5px,rgba(255,255,255,.12) 18px,rgba(255,255,255,.4) 26px,transparent 28px),
+ radial-gradient(circle at 80% 62%,rgba(255,255,255,.4) 0 14px,rgba(255,255,255,.08) 55px,rgba(255,255,255,.35) 76px,transparent 78px),
+ var(--sky)}
+header{margin:8px 8px 0;border:1px solid rgba(60,150,210,.45);border-radius:14px;background:var(--glass);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--sh)}
+#view{margin-top:8px}
+button,.tools select{background:var(--gel);border:1px solid rgba(30,120,185,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,60,110,.25)}
+button{border-radius:999px}
+button:hover{filter:brightness(1.08);box-shadow:inset 0 1px 0 #fff,0 0 10px #5cd3ff}
+button.pri{color:#fff;text-shadow:0 1px 2px rgba(0,50,0,.55);border-color:#2b7d12;background:linear-gradient(#b9ee7e,#63c425 48%,#3fa312 52%,#70ce2c)}
+.tools button.on{background:linear-gradient(#7fd0ff,#1c95e0 48%,#0878c9 52%,#2aa5ec)}
+.tools .sw,.atools .sw{background:radial-gradient(circle at 35% 28%,#fff 0 8%,var(--c) 45%);border-radius:50%}
+#title{background:var(--glass);border-radius:999px;padding-left:14px}
+.node{border-radius:16px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.12) 48%,transparent 52%,rgba(255,255,255,.2)),color-mix(in srgb,var(--c) 22%,var(--surface));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--sh)}
+
+.tools,.atools{border-radius:14px}
+#hint{background:var(--bar);border-radius:12px;padding:5px 12px;right:12px;width:fit-content}
+#toast{border-radius:999px}
+}
+#tema{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--dot);border-radius:8px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -78,6 +107,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
   <button id="bPng">Exportar PNG</button>
   <button id="bPdf">Exportar PDF</button>
   <button id="bSvg">Exportar SVG</button>
+<select id="tema" aria-label="Tema" title="Tema" style="width:auto"><option value="aero">Frutiger Aero</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select>
 </header>
 <div id="view">
   <div id="world"><svg id="edges"></svg><svg id="arrows"></svg><div id="atools" class="atools"></div></div>
@@ -368,5 +398,6 @@ $('#bSvg').onclick=()=>exportAs('svg');
 addEventListener('resize',()=>{});
 start();
 </script>
+<script>(()=>{const t=document.getElementById("tema"),r=document.documentElement;t.value=r.dataset.theme;t.onchange=()=>{r.dataset.theme=t.value;try{localStorage.setItem("tema-mind",t.value)}catch(e){}}})()</script>
 </body>
 </html>

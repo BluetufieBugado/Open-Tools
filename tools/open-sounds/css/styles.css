@@ -44,3 +44,48 @@ button:disabled { cursor: default; }
 .handle.left { left: 0; } .handle.right { right: 0; }
 
 .hint { color: #999; font-size: 13px; padding: 0 16px 16px 16px; margin: 0; }
+
+/* ===== Temas: o padrão acima é o "Escuro" ===== */
+:root { color-scheme: dark; }
+#tema { margin-left: auto; padding: 6px 8px; border-radius: 6px; background: #2a2a3a; color: #eee; border: 1px solid #444; }
+
+:root[data-theme="claro"], :root[data-theme="aero"] {
+  color-scheme: light;
+  body { background: #eef1f6; color: #17233a; }
+  header, #transport, #editor, #toolbar, .track-info { background: #fff; border-color: #d3dbe8; }
+  header h1, #editor .sel-name, #projectbar .status { color: #1b7a38; }
+  #projectbar .inline, .hint { color: #4d5a70; }
+  #projectbar .pname, .track-info input[type=text], #tema, select { background: #fff; color: #17233a; border: 1px solid #b9c4d6; }
+  button { background: #f4f6fa; color: #17233a; border-color: #b9c4d6; }
+  button:hover { background: #e2e8f3; }
+  button.primary { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  button.danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+  button:disabled { opacity: .5; }
+  .track-info { box-shadow: 4px 0 8px rgba(0,0,0,.12); }
+  .track-lane { background: #dde4ee; border-color: #a9b6ca; }
+  #ruler { background: #33415c; color: #fff; }
+  .clip { color: #fff; }
+  .clip .actions button { color: #17233a; }
+}
+
+:root[data-theme="aero"] {
+  * { font-family: "Frutiger", "Segoe UI", "Myriad Pro", Arial, sans-serif; }
+  body { color: #06324f; background:
+    radial-gradient(ellipse 75% 24% at 12% 104%, #6fc62f 0 68%, transparent 69%),
+    radial-gradient(ellipse 80% 19% at 85% 104%, #9bdc3c 0 68%, transparent 69%),
+    radial-gradient(circle at 70% 70%, rgba(255,255,255,.4) 0 14px, rgba(255,255,255,.08) 55px, rgba(255,255,255,.35) 76px, transparent 78px),
+    linear-gradient(180deg, #45afee, #a5deff 48%, #eafaff 80%); }
+  header, #transport, #editor, #toolbar, .track-info { background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.65)); border: 1px solid #9ccbe8; border-radius: 14px; box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(0,60,110,.22); }
+  header, #editor, #toolbar { margin: 6px 8px 0; padding-top: 7px; padding-bottom: 7px; }
+  header h1 { color: #06324f; text-shadow: 0 0 8px #7fd8ff; }
+  .hint { background: rgba(255,255,255,.75); border-radius: 14px; margin: 0 8px 8px; padding: 6px 12px; color: #06324f; }
+  button { border-radius: 999px; border-color: #5aa5d2; background: linear-gradient(#fff, #e3f4ff 48%, #c2e5fb 52%, #e6f8ff); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(0,60,110,.3); }
+  button:hover { filter: brightness(1.07); box-shadow: 0 0 10px #5cd3ff; }
+  button.primary { border-color: #2b7d12; color: #fff; text-shadow: 0 1px 2px rgba(0,50,0,.55); background: linear-gradient(#b9ee7e, #63c425 48%, #3fa312 52%, #70ce2c); }
+  button.danger { border-color: #96241b; color: #fff; background: linear-gradient(#ff9d8f, #e5483a 48%, #c92d20 52%, #ee5b47); }
+  input[type=range], input[type=checkbox] { accent-color: #1c9be8; }
+  .track-lane { background: rgba(255,255,255,.45); border: 1px solid #fff; border-radius: 14px; }
+  #ruler { background: linear-gradient(#3b8fc4, #14608f 48%, #0d527f 52%, #1a6b9d); border-radius: 999px; }
+  .clip { border-radius: 14px; border-color: #bfeaff; background: linear-gradient(#4aa8e8, #1c6fb5 48%, #125a99 52%, #1d74b8); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 3px 8px rgba(0,50,90,.35); }
+  .clip.selected { border-color: #ffeb3b; box-shadow: 0 0 0 2px #fff, 0 0 12px 3px #ffd83b; }
+}

@@ -24,6 +24,24 @@ aside{width:270px;padding:12px;background:var(--painel);overflow:auto;display:fl
 #res img{width:100%;height:90px;object-fit:cover;border-radius:5px;cursor:pointer}
 @media(max-width:700px){main{flex-direction:column-reverse}aside{width:100%;height:42%}}
 </style>
+<style>
+/* Frutiger Aero */
+:root{--tinta:#073b5c;--cor:#0a8fd6;--linha:#8ecbea}
+body{font-family:"Frutiger","Segoe UI","Myriad Pro",sans-serif;background:
+ radial-gradient(circle at 12% 88%,rgba(255,255,255,.7) 0 30px,rgba(255,255,255,.15) 70px,transparent 72px),
+ radial-gradient(circle at 90% 25%,rgba(255,255,255,.65) 0 18px,rgba(255,255,255,.15) 45px,transparent 47px),
+ radial-gradient(ellipse at 20% 115%,#7ed321 0 30%,transparent 55%),
+ radial-gradient(ellipse at 85% 118%,#3fae2a 0 28%,transparent 56%),
+ linear-gradient(#1e90e0,#7fd0f7 55%,#e8fbff) fixed}
+header,aside,nav{background:linear-gradient(rgba(255,255,255,.85),rgba(220,244,255,.55));backdrop-filter:blur(10px);border:1px solid #fff;box-shadow:0 4px 16px rgba(0,60,110,.25),inset 0 1px 0 #fff}
+header,nav,aside{border-radius:16px;margin:6px}
+h1{font-weight:600;font-size:22px;color:#0670b8;text-shadow:0 1px 0 #fff,0 0 12px #bfeaff}
+button,select,input:not([type=color]):not([type=file]){border-radius:999px;border:1px solid var(--linha);background:linear-gradient(#fff 0 48%,#d5effd 52%,#eefaff);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,70,120,.2)}
+button:hover{filter:brightness(1.06) saturate(1.2)}
+.forte{color:#fff;border-color:#3f8f12;background:linear-gradient(#b8f06a 0 48%,#5cbf1d 52%,#8be03a);text-shadow:0 1px 2px #256000}
+#res img{border:2px solid #fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,60,110,.3)}
+#palco .canvas-container{box-shadow:0 10px 30px rgba(0,50,100,.4);outline:4px solid rgba(255,255,255,.75)}
+</style>
 </head>
 <body>
 <header>
@@ -44,6 +62,11 @@ aside{width:270px;padding:12px;background:var(--painel);overflow:auto;display:fl
 </header>
 <main>
   <aside>
+    <b>Modelos</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button data-modelo="promo">Promoção</button><button data-modelo="frase">Frase</button>
+      <button data-modelo="evento">Evento</button><button data-modelo="lanca">Lançamento</button>
+    </div>
     <button data-add="texto">Adicionar texto</button>
     <label>Fonte <select id="letra" style="width:100%"><option>Trebuchet MS</option><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option><option>Montserrat</option><option>Playfair Display</option><option>Bebas Neue</option><option>Lobster</option><option>Pacifico</option></select></label>
     <label>Moldura da foto <select id="moldura" style="width:100%">
@@ -158,7 +181,7 @@ $('busca').onkeydown = e => { if(e.key==='Enter') buscar(); };
 $('letra').onchange = async e => {
   const f = e.target.value;
   try{ await document.fonts.load('80px "' + f + '"'); }catch{}
-  c.getActiveObjects().forEach(o => { if(o.type==='i-text'){ o.set('fontFamily', f); o.initDimensions(); o.setCoords(); } });
+  c.getActiveObjects().forEach(o => { if((o.type==='i-text' || o.type==='textbox')){ o.set('fontFamily', f); o.initDimensions(); o.setCoords(); } });
   c.requestRenderAll();
 };
 $('moldura').onchange = e => {
@@ -271,6 +294,45 @@ c.on('text:changed', () => { alterado = true; });
 ['fundo','cor','letra','moldura','formato'].forEach(id => $(id).addEventListener('change', () => { alterado = true; }));
 ['frente','tras'].forEach(id => $(id).addEventListener('click', () => { alterado = true; }));
 onbeforeunload = e => { if(alterado){ e.preventDefault(); e.returnValue = ''; } };
+
+const modelos = {
+  promo:{busca:'coffee', veu:'rgba(60,25,10,.55)', textos:[['SÓ ESTA SEMANA',.22,.05,'Montserrat','#ffd9a0'],['50% OFF',.45,.2,'Bebas Neue','#ffffff'],['em todos os cafés',.67,.07,'Pacifico','#ffffff']]},
+  frase:{busca:'mountains', veu:'rgba(10,35,45,.45)', textos:[['“Um passo de cada vez também leva longe.”',.45,.085,'Playfair Display','#ffffff'],['@seuperfil',.82,.035,'Montserrat','#ffffff']]},
+  evento:{busca:'concert lights', veu:'rgba(35,10,60,.6)', textos:[['Noite ao Vivo',.35,.13,'Lobster','#ffe45c'],['SÁBADO · 20H',.57,.1,'Bebas Neue','#ffffff'],['Rua Exemplo, 123',.72,.04,'Montserrat','#ffffff']]},
+  lanca:{busca:'flowers', veu:'rgba(255,245,240,.7)', textos:[['NOVIDADE',.25,.05,'Montserrat','#9d3b5b'],['Coleção Primavera',.45,.11,'Playfair Display','#4a1d2c'],['Conheça agora',.75,.055,'Pacifico','#9d3b5b']]}
+};
+async function fotoDeFundo(termo){
+  try{
+    const r = await fetch('https://api.openverse.org/v1/images/?license=cc0,pdm&page_size=10&q=' + encodeURIComponent(termo));
+    const {results} = await r.json();
+    const f = results[Math.floor(Math.random()*results.length)];
+    return await new Promise(ok => fabric.Image.fromURL(f.thumbnail, (img, erro) => ok(erro || !img.width ? null : img), {crossOrigin:'anonymous'}));
+  }catch{ return null; }
+}
+async function usarModelo(id){
+  if(ocupado) return;
+  ocupado = true;
+  const m = modelos[id];
+  $('aviso').textContent = 'Montando o modelo...';
+  await Promise.all(m.textos.map(t => document.fonts.load('80px "' + t[3] + '"').catch(() => {})));
+  const foto = await fotoDeFundo(m.busca);
+  guardar(); paginas.splice(atual+1, 0, vazia()); atual++;
+  c.discardActiveObject(); c.clear();
+  c.backgroundColor = '#44545a'; $('fundo').value = '#44545a';
+  const centro = {originX:'center', originY:'center', left:W/2};
+  if(foto){
+    foto.set({...centro, top:H/2});
+    foto.scale(Math.max(W/foto.width, H/foto.height));
+    c.add(foto);
+  }
+  c.add(new fabric.Rect({...centro, top:H/2, width:W, height:H, fill:m.veu, selectable:false, evented:false}));
+  m.textos.forEach(([texto, y, tam, letra, cor]) => c.add(new fabric.Textbox(texto, {...centro, top:H*y, width:W*.85, textAlign:'center', fontSize:Math.min(W,H)*tam, fontFamily:letra, fill:cor})));
+  c.requestRenderAll();
+  $('num').textContent = 'Página ' + (atual+1) + ' de ' + paginas.length;
+  $('aviso').textContent = foto ? 'Modelo pronto! Clique nos textos para editar.' : 'Modelo criado sem foto. Adicione uma pela busca.';
+  ocupado = false; alterado = true;
+}
+document.querySelectorAll('[data-modelo]').forEach(b => b.onclick = () => usarModelo(b.dataset.modelo));
 </script>
 </body>
 </html>

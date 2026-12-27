@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>OpenSounds - DAW no navegador</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tema-sounds")||"aero"}catch(e){document.documentElement.dataset.theme="aero"}</script>
 <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -16,6 +17,7 @@
   <button id="btnSave" class="primary" title="Salvar projeto (Ctrl+S)">💾 Salvar</button>
   <label class="inline" title="Salva automaticamente após cada alteração"><input type="checkbox" id="autosave" checked /> Autosave</label>
   <span id="saveStatus" class="status"></span>
+  <select id="tema" aria-label="Tema" title="Tema"><option value="aero">Frutiger Aero</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select>
 </header>
 
 <header id="transport">
@@ -71,5 +73,6 @@
 </p>
 
 <script type="module" src="js/main.js"></script>
+<script>(()=>{const t=document.getElementById("tema"),r=document.documentElement;t.value=r.dataset.theme;t.onchange=()=>{r.dataset.theme=t.value;try{localStorage.setItem("tema-sounds",t.value)}catch(e){}}})()</script>
 </body>
 </html>
